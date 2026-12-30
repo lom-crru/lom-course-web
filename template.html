@@ -598,7 +598,7 @@ const DATA = /*DATA*/;
         return '<div class="card"><div class="top"><span class="name">' + esc(p.title) + "</span>" + (p.weight ? '<span class="pill accent">' + p.weight + "%</span>" : "") + "</div><p class=\"muted\" style=\"font-size:.9em\">" + esc((p.desc || "").slice(0, 320)) + "</p></div>";
       }).join("") + "</div></section>");
     }
-    o.push('<p class="muted" style="font-size:.84em">ข้อมูลแผนการสอนอัปเดตอัตโนมัติจากระบบงานของผู้สอน' + (c.plan_updated ? " · ปรับล่าสุด " + thd(c.plan_updated, { y: 1 }) : "") + "</p>");
+    o.push('<p class="muted" style="font-size:.84em">ข้อมูลจากแผนการสอนของผู้สอน' + (c.plan_updated ? " · ปรับล่าสุด " + thd(c.plan_updated, { y: 1 }) : "") + "</p>");
     return o.join("");
   }
   function tabPlan(c) {

@@ -732,7 +732,7 @@ const DATA = /*DATA*/;
   };
   function renderFoot() {
     var g = DATA.generated ? new Date(DATA.generated) : null;
-    $("#updated").textContent = "อัปเดตอัตโนมัติจากระบบงานของผู้สอน" + (g && !isNaN(g) ? " · " + thd(DATA.generated.slice(0, 10), { wd: 1, y: 1 }) + " " + String(g.getHours()).padStart(2, "0") + ":" + String(g.getMinutes()).padStart(2, "0") + " น." : "");
+    $("#updated").textContent = "ข้อมูลจากแผนการสอนของผู้สอน" + (g && !isNaN(g) ? " · " + thd(DATA.generated.slice(0, 10), { wd: 1, y: 1 }) + " " + String(g.getHours()).padStart(2, "0") + ":" + String(g.getMinutes()).padStart(2, "0") + " น." : "");
     var d = Device.cur, open = $("#devmenu").getAttribute("data-open") === "1";
     var label = DEV_TH[d.type] + " · " + (d.orient === "portrait" ? "แนวตั้ง" : "แนวนอน") + " · " + (d.input === "touch" ? "จอสัมผัส" : "เมาส์") + (d.save ? " · ประหยัดเน็ต" : "");
     var h = '<button class="devchip" id="devbtn" type="button" aria-expanded="' + open + '" title="รูปแบบการแสดงผลที่ตรวจพบ">' + DEV_ICON[d.type] + "<span>แสดงผลแบบ" + esc(label) + (d.forced !== "auto" ? " (เลือกเอง)" : "") + "</span></button>";

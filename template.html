@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>เว็บรายวิชา LOM มรภ.เชียงราย</title>
+<meta name="claude:search" content="เว็บรายวิชาโลจิสติกส์สำหรับนักศึกษา แสดงแผนรายสัปดาห์ เอกสาร กำหนดส่ง ปฏิทิน และปุ่มไปเอกสารเรียน บันทึกหลังคาบ และส่งงาน ใช้บนมือถือ Course website, class schedule, syllabus.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Sarabun:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: course board — dark band (term switch + search) → home: this week · due soon · course cards · key dates
+   → course: waybill header + tabs (ภาพรวม / แผนรายสัปดาห์ / เอกสาร / งานและคะแนน) · phone = bottom nav · wide = course rail */
+:root{
+  --bg:#f1f4f3; --surface:#ffffff; --surface-2:#e7eeec; --ink:#13262d; --muted:#57696f; --line:#d2dcdb;
+  --accent:#0d5f73; --accent-ink:#ffffff; --accent-soft:#dbebee;
+  --signal:#9a5f07; --signal-soft:#f8ecd5; --ok:#2b7a57; --ok-soft:#ddefe5; --risk:#b2462f; --risk-soft:#f6e0da;
+  --band:#13262e; --band-ink:#e8f1f2; --band-muted:#9bb4ba; --band-line:#2b4650; --focus:#d9962f;
+  --k:#4a4fb3; --k-soft:#e8e9fb; --c:#ad3a6a; --c-soft:#fae3ec;
+  --f-display:"Bai Jamjuree","Sarabun","Leelawadee UI",Tahoma,system-ui,sans-serif;
+  --f-body:"Sarabun","Leelawadee UI",Tahoma,system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-scale:1; --r:10px; --r-s:6px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e181c; --surface:#142228; --surface-2:#1a2c33; --ink:#e2edee; --muted:#98aeb3; --line:#27404a;
+  --accent:#5db4c6; --accent-ink:#0b1a1f; --accent-soft:#15363f;
+  --signal:#e2a64a; --signal-soft:#3a2b12; --ok:#62bf8e; --ok-soft:#163326; --risk:#e67c63; --risk-soft:#3b1f18;
+  --band:#0a1316; --band-ink:#e2edee; --band-muted:#86a1a7; --band-line:#22363d; --focus:#e2a64a; --k:#a3a7ff; --k-soft:#23264d; --c:#ef8fb6; --c-soft:#3d1f2c; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e181c; --surface:#142228; --surface-2:#1a2c33; --ink:#e2edee; --muted:#98aeb3; --line:#27404a;
+  --accent:#5db4c6; --accent-ink:#0b1a1f; --accent-soft:#15363f;
+  --signal:#e2a64a; --signal-soft:#3a2b12; --ok:#62bf8e; --ok-soft:#163326; --risk:#e67c63; --risk-soft:#3b1f18;
+  --band:#0a1316; --band-ink:#e2edee; --band-muted:#86a1a7; --band-line:#22363d; --focus:#e2a64a; --k:#a3a7ff; --k-soft:#23264d; --c:#ef8fb6; --c-soft:#3d1f2c; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 calc(1rem*var(--fs-scale))/1.6 var(--f-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.25;text-wrap:balance;margin:0}
+h2{font-size:1.25em;font-weight:600}
+h3{font-size:1.05em;font-weight:600}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* band */
+.band{background:var(--band);color:var(--band-ink)}
+.band .wrap{padding-block:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit}
+.brand-mark{font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;border:1px solid var(--band-line);border-radius:4px;padding:3px 6px;color:var(--band-muted)}
+.brand-name{font-family:var(--f-display);font-weight:600;font-size:1.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:.78em;color:var(--band-muted);display:block;font-family:var(--f-body);font-weight:400}
+.termsw{display:flex;gap:4px;background:rgba(255,255,255,.06);border:1px solid var(--band-line);border-radius:999px;padding:3px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.termsw button{border:0;background:transparent;color:var(--band-muted);padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;font-size:.88em}
+.termsw button[aria-pressed="true"]{background:var(--band-ink);color:var(--band)}
+.search{flex:1 1 220px;max-width:360px;margin-left:auto;position:relative}
+.search input{width:100%;border:1px solid var(--band-line);background:rgba(255,255,255,.07);color:var(--band-ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.9em}
+.search input::placeholder{color:var(--band-muted)}
+.preview-ribbon{background:var(--signal-soft);color:var(--ink);border-bottom:1px solid var(--line);font-size:.84em}
+.preview-ribbon .wrap{padding-block:6px}
+
+/* frame */
+.frame{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:22px 40px}
+.rail{display:none}
+[data-layout="wide"] .frame{grid-template-columns:232px minmax(0,1fr)}
+[data-layout="wide"] .rail{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);align-self:start;max-height:calc(100vh - 24px);overflow:auto}
+main{min-width:0;display:flex;flex-direction:column;gap:30px}
+.rail h3{font-size:.78em;letter-spacing:.06em;color:var(--muted);font-family:var(--f-body);font-weight:600;margin:14px 0 6px}
+.rail a{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:var(--r-s);text-decoration:none;color:var(--ink);font-size:.9em}
+.rail a:hover{background:var(--surface-2)}
+.rail a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.rail a .mono{font-size:.8em;color:var(--muted)}
+.rail a[aria-current="page"] .mono{color:var(--accent)}
+.rail .rail-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* section heads */
+.sec{display:flex;flex-direction:column;gap:14px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sec-head .note{font-size:.84em;color:var(--muted)}
+.eyebrow{font-size:.76em;letter-spacing:.07em;color:var(--muted);font-weight:600}
+
+/* waybill code chip */
+.code{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.78em;letter-spacing:.04em;border:1px solid var(--line);border-radius:4px;padding:2px 7px 2px 5px;background:var(--surface);color:var(--ink);white-space:nowrap}
+.code::before{content:"";width:13px;height:11px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 2px,currentColor 2px 4px,transparent 4px 5px,currentColor 5px 6px,transparent 6px 8px);opacity:.75}
+
+/* hero / week strip */
+.weekbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:end;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.weekbar .wk{font-family:var(--f-display);font-weight:700;font-size:2.4em;line-height:1;color:var(--accent);grid-row:span 2}
+.weekbar .wk small{display:block;font-size:.34em;font-weight:600;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.weekbar .t1{font-weight:600}
+.weekbar .t2{font-size:.88em;color:var(--muted)}
+
+/* cards */
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+[data-layout="medium"] .grid.cols,[data-layout="wide"] .grid.cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-layout="wide"] .grid.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-layout="medium"] .grid.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+a.card{text-decoration:none;color:inherit}
+[data-input="mouse"] a.card:hover{border-color:var(--accent)}
+.card .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card .name{font-family:var(--f-display);font-weight:600;font-size:1.02em;line-height:1.35}
+.card .meta{font-size:.84em;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.card .cfoot{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.today-card{border-left:3px solid var(--signal)}
+.today-card.is-holiday{border-left-color:var(--line)}
+.today-card.is-exam{border-left-color:var(--risk)}
+.when{font-family:var(--f-mono);font-size:.8em;color:var(--signal);font-variant-numeric:tabular-nums}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:.76em;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.pill.signal{background:var(--signal-soft);color:var(--signal)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.risk{background:var(--risk-soft);color:var(--risk)}
+
+/* due list */
+.due{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.due-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.due-row:first-child{border-top:0}
+.due-row .d{font-family:var(--f-mono);font-size:.82em;line-height:1.3}
+.due-row .d b{display:block;font-family:var(--f-display);font-size:1.25em;font-weight:600}
+.due-row .w{min-width:0}
+.due-row .w .c{font-size:.8em;color:var(--muted)}
+.due-row .r{font-size:.8em;white-space:nowrap}
+.due-row.past{opacity:.6}
+[data-layout="compact"] .due-row{grid-template-columns:60px minmax(0,1fr)}
+[data-layout="compact"] .due-row .r{grid-column:2}
+
+/* course header */
+.crumb{font-size:.85em;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chead{display:flex;flex-direction:column;gap:10px}
+.chead h1{font-size:1.65em;font-weight:600}
+.chead .en{color:var(--muted);font-size:.92em}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88em}
+.facts span b{font-weight:600;color:var(--muted);margin-right:4px;font-size:.92em}
+.nextbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--signal-soft)}
+.nextbox .when{font-size:.86em}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding-inline:4px}
+.tabs a{padding:11px 12px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-size:.93em}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+[data-input="touch"] .tabs a{padding:13px 14px}
+
+/* route plan */
+.route{list-style:none;margin:0;padding:0;position:relative}
+.route li{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 14px;padding:12px 0 12px 0}
+.route li::before{content:"";position:absolute;left:30px;top:0;bottom:0;width:2px;background:var(--line)}
+.route li:first-child::before{top:22px}
+.route li:last-child::before{bottom:calc(100% - 22px)}
+.route .stop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.route .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:var(--surface);margin-top:5px}
+.route .wk{font-family:var(--f-mono);font-size:.74em;color:var(--muted);background:var(--bg);padding:0 3px}
+.route li.past .dot{background:var(--accent)}
+.route li.past .body{opacity:.62}
+.route li.k-holiday .dot{border-style:dashed;border-color:var(--muted)}
+.route li.k-exam .dot{border-radius:3px;border-color:var(--risk)}
+.route li.k-field .dot{border-color:var(--ok)}
+.route li.now .dot{border-color:var(--signal);background:var(--signal);box-shadow:0 0 0 5px var(--signal-soft)}
+.route .body{min-width:0;display:flex;flex-direction:column;gap:5px;padding:2px 0}
+.route .row1{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.route .date{font-family:var(--f-mono);font-size:.8em;color:var(--muted);font-variant-numeric:tabular-nums}
+.route .topic{font-weight:500}
+.route li.k-holiday .topic{color:var(--muted)}
+.route .sub{font-size:.85em;color:var(--muted)}
+.route .docs{display:flex;flex-wrap:wrap;gap:6px}
+.route details{font-size:.85em;color:var(--muted)}
+.route details summary{cursor:pointer;color:var(--accent);width:max-content}
+.route li.now{background:linear-gradient(90deg,transparent 0 62px,var(--signal-soft) 62px);border-radius:var(--r-s)}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-size:.86em;color:var(--muted);cursor:pointer}
+
+/* documents */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.86em;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{font-family:var(--f-mono);font-size:.84em;opacity:.7;margin-left:4px}
+.doclist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.doc:first-child{border-top:0}
+.doc .t{font-weight:500;overflow-wrap:anywhere}
+.doc .m{font-size:.8em;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:6px 14px;font-size:.86em;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn.solid{background:var(--accent);color:var(--accent-ink)}
+[data-input="mouse"] .btn:hover{background:var(--accent);color:var(--accent-ink)}
+[data-input="touch"] .btn{padding:9px 16px;min-height:42px}
+.doc-chip{font-size:.8em;text-decoration:none;border:1px solid var(--line);border-radius:var(--r-s);padding:3px 8px;color:var(--accent);background:var(--surface);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heavy{color:var(--risk)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9em}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-size:.8em;color:var(--muted);font-weight:600;letter-spacing:.03em;background:var(--surface-2)}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:600;background:var(--surface-2)}
+[data-layout="compact"] table.stack thead{display:none}
+[data-layout="compact"] table.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-top:1px solid var(--line)}
+[data-layout="compact"] table.stack td{border:0;padding:0}
+[data-layout="compact"] table.stack td.item{grid-column:1}
+[data-layout="compact"] table.stack td.num{grid-column:2;grid-row:1}
+[data-layout="compact"] table.stack td.sub{grid-column:1 / -1;font-size:.84em;color:var(--muted)}
+[data-layout="compact"] table.stack td.sub:empty{display:none}
+[data-layout="compact"] table.stack tfoot tr{background:var(--surface-2)}
+
+/* overview */
+.prose{max-width:68ch;display:flex;flex-direction:column;gap:10px}
+[hidden]{display:none!important}
+.clo-badge,.clo-chip{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-mono);font-size:.8em;line-height:1.5;padding:2px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.d-K{color:var(--k);background:var(--k-soft)} .d-S{color:var(--ok);background:var(--ok-soft)} .d-E{color:var(--signal);background:var(--signal-soft)} .d-C{color:var(--c);background:var(--c-soft)} .d-x{color:var(--accent);background:var(--accent-soft)}
+.clotbl td.cid{white-space:nowrap;width:1%;text-align:center}
+.clotbl td.cid .dm,.clo-panel .dm{display:block;font-size:.76em;color:var(--muted);margin-top:4px}
+.clotbl td.ctext{min-width:16em}
+.clotbl td.cx{color:var(--muted);font-size:.92em;min-width:9em}
+.plotbl td.pid{font-family:var(--f-mono);font-weight:500;white-space:nowrap;width:1%}
+.legend{border-left:3px solid var(--signal);background:var(--signal-soft);border-radius:var(--r-s);padding:10px 14px;font-size:.88em}
+ul.plain{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:.9em;color:var(--muted)}
+#clo-table{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 60px)}
+.head-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.clo-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.clo-lab{font-size:.78em;color:var(--muted)}
+.clo-chip{cursor:pointer;font-weight:500}
+.clo-chip[aria-expanded="true"]{box-shadow:inset 0 0 0 1px currentColor;font-weight:600}
+[data-input="touch"] .clo-chip{padding:6px 12px;min-height:36px}
+.clo-panel{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-left-width:3px;border-left-color:currentColor;border-radius:var(--r-s);padding:10px 12px;font-size:.88em}
+.clo-panel > div{color:var(--ink)} .clo-panel .muted{color:var(--muted)}
+.clo-panel .ph{display:flex;align-items:center;gap:8px}
+.clo-panel .ph .dm{display:inline;margin:0}
+.clo-panel .more{font-size:.92em;width:max-content;max-width:100%}
+[data-layout="compact"] table.clotbl thead{display:none}
+[data-layout="compact"] table.clotbl tr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;padding:12px;border-top:1px solid var(--line)}
+[data-layout="compact"] table.clotbl tr:first-child{border-top:0}
+[data-layout="compact"] table.clotbl td{border:0;padding:0}
+[data-layout="compact"] table.clotbl td.cid{grid-row:span 3;width:auto}
+[data-layout="compact"] table.clotbl td.ctext{min-width:0}
+[data-layout="compact"] table.clotbl td.cx{grid-column:2;min-width:0;font-size:.85em}
+[data-layout="compact"] table.clotbl td.cx::before{content:attr(data-label) " · ";font-weight:600}
+.clo:first-child{border-top:0}
+.clo .id{font-family:var(--f-mono);font-size:.82em;color:var(--accent)}
+.clo .dm{font-size:.76em;color:var(--muted)}
+.phase{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.phase:first-child{border-top:0}
+.phase .pw{font-family:var(--f-mono);font-size:.8em;color:var(--muted);line-height:1.4}
+.phase .pw b{display:block;font-family:var(--f-display);font-size:1.3em;color:var(--accent)}
+.phase ul{margin:4px 0 0;padding-left:18px;font-size:.88em;color:var(--muted)}
+.item-box{border:1px solid var(--line);border-radius:var(--r-s);padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.item-box .ih{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:500}
+.checklist{display:flex;flex-direction:column;gap:2px}
+.checklist label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:9px 6px;border-radius:var(--r-s);cursor:pointer}
+.checklist label:hover{background:var(--surface-2)}
+.checklist input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.checklist .h{font-size:.82em;color:var(--muted);display:block}
+.checklist input:checked + span{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);font-size:.92em;padding:14px;border:1px dashed var(--line);border-radius:var(--r)}
+.search-big{display:none}
+[data-layout="compact"] .search{display:none}
+[data-layout="compact"] .search-big{display:block}
+.search-big input{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r);padding:12px 14px;font:inherit}
+mark{background:var(--signal-soft);color:inherit;border-radius:3px;padding:0 2px}
+
+/* footer + device chip */
+.foot{border-top:1px solid var(--line);color:var(--muted);font-size:.84em}
+.foot .wrap{padding-block:18px 28px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between}
+.devchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface);cursor:pointer;font-size:.92em}
+.devchip svg{width:16px;height:16px}
+.devmenu{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fsz{display:inline-flex;gap:4px}
+.fsz button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:2px 10px;cursor:pointer}
+
+/* bottom nav (compact only) */
+.bottomnav{display:none}
+[data-layout="compact"] .bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 9px;text-decoration:none;color:var(--muted);font-size:.72em}
+.bottomnav a svg{width:22px;height:22px}
+.bottomnav a[aria-current="page"]{color:var(--accent);font-weight:600}
+[data-layout="compact"] body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+[data-layout="compact"] .chead h1{font-size:1.38em}
+[data-layout="compact"] .weekbar .wk{font-size:2em}
+[data-layout="compact"] .brand-sub{display:none}
+
+.reader{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--surface-2)}
+.reader[hidden]{display:none}
+html.reading,html.reading body{overflow:hidden}
+.reader-bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--band);color:var(--band-ink);border-bottom:1px solid var(--band-line)}
+.reader-t{flex:1;min-width:0;font-weight:600;font-size:.92em;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.reader-tools{display:flex;align-items:center;gap:6px;flex:none}
+.reader-n{font-size:.78em;color:var(--band-muted);white-space:nowrap}
+.reader-btn{min-height:40px;min-width:40px;padding:0 12px;border-radius:8px;border:1px solid var(--band-line);background:transparent;color:var(--band-ink);cursor:pointer;font-size:.9em;white-space:nowrap}
+.reader-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.reader-save{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.reader-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 8px calc(16px + env(safe-area-inset-bottom,0px))}
+.reader-page{margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);border-radius:2px;overflow:hidden}
+.reader-page canvas{display:block;width:100%;height:100%}
+@media (max-width:520px){.reader-n{display:none}.reader-bar{gap:6px;padding-left:8px;padding-right:8px}.reader-btn{padding:0 10px}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.88em;max-width:min(92vw,520px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+@media (prefers-reduced-motion: no-preference){ .toast{animation:pop .18s ease-out} @keyframes pop{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}} }
+@media print{ .band,.bottomnav,.foot,.tabs,.rail,.preview-ribbon{display:none!important} body{background:#fff;color:#000} }
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.quick a,.quick span.q{display:flex;flex-direction:column;gap:2px;min-height:64px;justify-content:center;padding:10px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--ink)}
+.quick a{border-color:var(--accent)}
+.quick b{font-family:var(--f-display);font-weight:600}
+.quick small{color:var(--muted);font-size:.8em}
+.quick span.q{border-style:dashed;color:var(--muted)}
+.ann{background:var(--signal-soft);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ann .c{font-size:.84em;color:var(--muted)}
+.fs{margin-top:10px}.fs summary{padding:12px 0;cursor:pointer;font-weight:600}.fs a{display:block;padding:12px 0;border-top:1px solid rgba(128,140,145,.35)}
+</style>
+
+<div class="preview-ribbon" id="ribbon" hidden><div class="wrap" id="ribbonText"></div></div>
+<header class="band">
+  <div class="wrap">
+    <a class="brand" href="#home">
+      <span class="brand-mark">LOM</span>
+      <span class="brand-name" id="siteTitle">เว็บรายวิชา<span class="brand-sub">สาขาวิชาการจัดการโลจิสติกส์ · มรภ.เชียงราย</span></span>
+    </a>
+    <div class="termsw" id="termsw" role="group" aria-label="เลือกภาคเรียน"></div>
+    <div class="search"><input id="q" type="search" placeholder="ค้นหาวิชา หัวข้อ หรือเอกสาร" aria-label="ค้นหา" autocomplete="off"></div>
+  </div>
+</header>
+<div class="wrap frame">
+  <nav class="rail" id="rail" aria-label="รายวิชา"></nav>
+  <main id="main"></main>
+</div>
+<footer class="foot"><div class="wrap">
+  <span id="updated"></span>
+  <span class="devmenu" id="devmenu"></span>
+</div></footer>
+<nav class="bottomnav" id="bottomnav" aria-label="เมนูหลัก">
+  <a href="#home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</a>
+  <a href="#courses" data-nav="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>รายวิชา</a>
+  <a href="#search" data-nav="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>ค้นหา</a>
+  <a href="#calendar" data-nav="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ปฏิทิน</a>
+</nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const DATA = /*DATA*/;
+(function () {
+  "use strict";
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem("lomweb." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem("lomweb." + k, JSON.stringify(v)); } catch (e) { /* ไม่มีที่เก็บก็ใช้ต่อได้ */ } }
+  };
+  if (!DATA || !DATA.terms) { $("#main").innerHTML = '<p class="empty">ยังไม่มีข้อมูลรายวิชา</p>'; return; }
+
+  /* ── วันที่ (ไทย) ─────────────────────────────────────────── */
+  var TH_M = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  var TH_D = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+  function pd(iso) { if (!iso) return null; var p = String(iso).slice(0, 10).split("-").map(Number); return p.length === 3 && p[0] ? new Date(p[0], p[1] - 1, p[2]) : null; }
+  var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
+  function diff(a, b) { return Math.round((a - b) / 86400000); }
+  function thd(iso, o) { o = o || {}; var d = pd(iso); if (!d) return ""; var s = (o.wd ? TH_D[d.getDay()] + " " : "") + d.getDate() + " " + TH_M[d.getMonth()]; if (o.y) s += " " + String(d.getFullYear() + 543).slice(o.y === 2 ? 2 : 0); return s; }
+  function thr(a, b, o) { if (!b || b === a) return thd(a, o); var x = pd(a), y = pd(b); if (!x || !y) return thd(a, o); return x.getMonth() === y.getMonth() ? (o && o.wd ? TH_D[x.getDay()] + " " : "") + x.getDate() + "–" + thd(b, { y: o && o.y }) : thd(a, o) + " – " + thd(b, o); }
+  function isoL(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function monday(d) { var x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function thisWeek(iso, end) { var d = pd(iso); if (!d) return false; var m = monday(TODAY), s = new Date(m); s.setDate(s.getDate() + 6); var e = pd(end) || d; return e >= m && d <= s; }
+  function rel(iso) { var n = diff(pd(iso), TODAY); return n === 0 ? "วันนี้" : n === 1 ? "พรุ่งนี้" : n > 1 ? "อีก " + n + " วัน" : n === -1 ? "เมื่อวาน" : (-n) + " วันก่อน"; }
+  function mb(b) { return b ? (b / 1048576 >= 1 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB") : ""; }
+
+  /* ── ข้อมูล ──────────────────────────────────────────────── */
+  var TERMS = DATA.terms, COURSES = {}, KIND = {};
+  (DATA.kinds || []).forEach(function (k) { KIND[k[0]] = k[1]; });
+  TERMS.forEach(function (t) {
+    var s = pd(t.start), e = pd(t.end);
+    t.phase = s && e ? (TODAY < s ? "upcoming" : TODAY > e ? "past" : "current") : "past";
+    t.week = s ? Math.floor(diff(TODAY, monday(s)) / 7) + 1 : null;
+    t.weeks = s && e ? Math.ceil((diff(e, monday(s)) + 1) / 7) : null;
+    t.courses.forEach(function (c) { c.term = t; COURSES[c.code] = c; });
+  });
+  var CUR = TERMS.filter(function (t) { return t.id === DATA.current; })[0] || TERMS[0];
+  var state = { term: store.get("term", "cur"), q: "", docKind: "all", hidePast: store.get("hidePast", false) };
+  function termsShown() { if (state.term === "all") return TERMS; var t = state.term === "cur" ? CUR : TERMS.filter(function (x) { return x.id === state.term; })[0]; return [t || CUR]; }
+  function chapNums(ch) { if (ch == null) return []; if (typeof ch === "number") return [ch]; var m = String(ch).match(/(\d+)\s*[–-]\s*(\d+)/); if (m) { var a = +m[1], b = +m[2], o = []; for (var i = a; i <= b && o.length < 12; i++) o.push(i); return o; } return (String(ch).match(/\d+/g) || []).map(Number); }
+  function cloMap(c) { var m = {}; ((c.handbook || {}).clos || []).forEach(function (x) { m[x.id] = x; }); return m; }
+  function domClass(d) { var k = String(d || "").trim().charAt(0).toUpperCase(); return k && "KSEC".indexOf(k) >= 0 ? "d-" + k : "d-x"; }
+  function updDate(s) { var p = String(s || "").slice(0, 10).split("-").map(Number); if (p.length !== 3 || !p[0]) return String(s || ""); if (p[0] > 2400) p[0] -= 543; return thd(p[0] + "-" + String(p[1]).padStart(2, "0") + "-" + String(p[2]).padStart(2, "0"), { y: 1 }); }
+  function rowDocs(c, r) { if (r.kind !== "class" && r.kind !== "field") return []; var n = chapNums(r.chapter); if (!n.length || n.length > 3) return []; return (c.materials || []).filter(function (m) { return n.indexOf(m.chapter) >= 0; }); }
+  function sectText(c) { return (c.sections || []).map(function (s) { return "หมู่ " + s.sec + " · " + s.slot.replace(/\s.*/, "") + " " + s.time + " · ห้อง " + s.room; }); }
+  function termLabel(t) { return "ภาค " + t.label + (t.phase === "current" ? " · ปัจจุบัน" : t.phase === "upcoming" ? " · ถัดไป" : ""); }
+
+  /* ── ตรวจอุปกรณ์ ────────────────────────────────────────── */
+  var DEV_TH = { phone: "มือถือ", tablet: "แท็บเล็ต", desktop: "คอมพิวเตอร์" };
+  var LAYOUT_RANK = { compact: 0, medium: 1, wide: 2 };
+  var Device = { cur: null };
+  Device.detect = function () {
+    var ua = navigator.userAgent || "", uad = navigator.userAgentData;
+    var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    var hover = window.matchMedia && matchMedia("(hover: hover)").matches;
+    var shortSide = Math.min(screen.width || innerWidth, screen.height || innerHeight);
+    var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var tabletUA = ipad || (/Android/i.test(ua) && !/Mobile/i.test(ua)) || /Tablet|Silk|Kindle|PlayBook/i.test(ua);
+    var mobileUA = (uad && uad.mobile) || /Mobi|iPhone|iPod|Android.+Mobile|Windows Phone/i.test(ua);
+    var type = tabletUA ? "tablet" : mobileUA ? "phone" : (coarse && !hover) ? (shortSide < 600 ? "phone" : "tablet") : "desktop";
+    var w = document.documentElement.clientWidth || innerWidth;
+    var layout = w < 640 ? "compact" : w < 1080 ? "medium" : "wide";
+    var forced = store.get("device", "auto");
+    if (forced !== "auto" && DEV_TH[forced]) {
+      type = forced;
+      var want = forced === "phone" ? "compact" : forced === "tablet" ? "medium" : "wide";
+      if (LAYOUT_RANK[want] < LAYOUT_RANK[layout]) layout = want;   /* บังคับให้เล็กลงได้ แต่ไม่ขยายเกินจอจริง */
+    }
+    var conn = navigator.connection || {};
+    var save = !!conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || "");
+    return { type: type, layout: layout, input: coarse && !hover ? "touch" : "mouse", orient: innerWidth > innerHeight ? "landscape" : "portrait", save: save, forced: forced, w: w };
+  };
+  Device.apply = function () {
+    var d = Device.detect(), r = document.documentElement;
+    r.setAttribute("data-device", d.type); r.setAttribute("data-layout", d.layout); r.setAttribute("data-input", d.input);
+    r.setAttribute("data-orient", d.orient); r.setAttribute("data-net", d.save ? "save" : "normal");
+    Device.cur = d; return d;
+  };
+  Device.apply();
+  var fs = store.get("fs", 1); document.documentElement.style.setProperty("--fs-scale", fs);
+
+  /* ── เส้นทาง (#token) ───────────────────────────────────── */
+  function route() {
+    var h = decodeURIComponent((location.hash || "").slice(1));
+    var m = h.match(/^([A-Z]{3,4}\d{4})(?:\.(overview|plan|docs|work|clo))?$/);
+    if (m && COURSES[m[1]]) return { view: "course", code: m[1], tab: m[2] || "overview" };
+    if (["courses", "search", "calendar"].indexOf(h) >= 0) return { view: h };
+    return { view: "home" };
+  }
+
+  /* ── ชิ้นส่วน ────────────────────────────────────────────── */
+  function codeChip(code) { return '<span class="code">' + esc(code) + "</span>"; }
+  function docLink(m, cls) {
+    var heavy = Device.cur.save && m.size > 3145728;
+    if (cls) return "";
+    return '<span class="doc-chip" title="' + esc(m.title) + '">' +
+      (cls ? "เปิด" : esc(KIND[m.kind] ? shortKind(m.kind) + " · " : "") + esc(m.title.replace(/\s*-\s*(สไลด์|ตำรา).*$/, "").slice(0, 46))) + (heavy ? ' <span class="heavy">' + mb(m.size) + "</span>" : "") + "</span>";
+  }
+  function quick(c) {
+    var l = c.links || {}, q = function (u, t, s) { return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener"><b>' + t + "</b><small>" + s + "</small></a>" : '<span class="q"><b>' + t + "</b><small>ผู้สอนยังไม่เปิดลิงก์</small></span>"; };
+    var fs = c.form_sessions || [], done = fs.filter(function (s) { return pd(s.date) <= TODAY; }), cur = done[done.length - 1];
+    var fl = fs.length ? '<details class="fs"><summary>บันทึกหลังคาบ เลือกตามคาบ (' + fs.length + ")</summary>" + fs.map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>"; }).join("") + "</details>" : "";
+    return '<section class="sec"><div class="quick">' + q(l.docs, "เอกสารเรียน", "OneDrive · ใช้บัญชี @crru") + q(cur ? cur.url : l.form, "บันทึกหลังคาบ", cur ? esc(cur.label) : "ฟอร์มรายสัปดาห์ · ใช้บัญชี @crru") + (l.submit ? q(l.submit, "ส่งงาน", "Padlet ของวิชา") : "") + "</div>" + fl + "</section>";
+  }
+  function anns(list, title) {
+    list = (list || []).filter(function (a) { return !a.until || pd(a.until) >= TODAY; });
+    return list.length ? '<section class="sec"><h2>' + title + "</h2>" + list.map(function (a) { return '<div class="ann"><div>' + (a.code ? codeChip(a.code) + " " : "") + esc(a.text) + '</div><div class="c">' + thd(a.date, { wd: 1, y: 2 }) + (a.by ? " · " + esc(a.by) : "") + "</div></div>"; }).join("") + "</section>" : "";
+  }
+  function shortKind(k) { return { slides: "สไลด์", textbook: "ตำรา", worksheet: "ใบงาน", examguide: "แนวสอบ", other: "เอกสาร" }[k] || "เอกสาร"; }
+  function dueRow(x, c) {
+    var past = pd(x.date) < TODAY;
+    return '<div class="due-row' + (past ? " past" : "") + '"><div class="d mono"><b>' + (pd(x.date) ? pd(x.date).getDate() : "") + "</b>" + (pd(x.date) ? TH_M[pd(x.date).getMonth()] : "") +
+      '</div><div class="w"><div>' + esc(x.what) + (x.weight ? ' <span class="pill">' + x.weight + "%</span>" : "") + '</div><div class="c">' +
+      (c ? codeChip(c.code) + " " : "") + esc(x.end ? "ช่วง " + thr(x.date, x.end) : x.time ? thd(x.date, { wd: 1 }) + " · " + x.time + " น." : thd(x.date, { wd: 1 })) +
+      '</div></div><div class="r ' + (past ? "muted" : diff(pd(x.date), TODAY) <= 7 ? "when" : "muted") + '">' + rel(x.date) + "</div></div>";
+  }
+  function calItems(t) {
+    return (t.calendar || []).filter(function (e) { return e.alert || /ลงทะเบียน|เพิ่ม-ถอน|ชำระ|สอบ|ถอนรายวิชา|เปิดภาค/.test(e.what) && !/อาจารย์|คณะส่ง/.test(e.what); })
+      .map(function (e) { return { date: e.date, end: e.end, what: e.short || e.what, kind: e.kind || "cal" }; });
+  }
+
+  /* ── หน้าแรก ─────────────────────────────────────────────── */
+  function viewHome() {
+    var out = [], shown = termsShown(), cur = CUR;
+    out.push(anns(DATA.announcements, "ประกาศล่าสุด"));
+    if (cur && cur.phase === "current" && (state.term === "cur" || state.term === "all" || state.term === cur.id)) {
+      var m = monday(TODAY), s = new Date(m); s.setDate(s.getDate() + 6);
+      var nextEv = calItems(cur).filter(function (e) { return pd(e.end || e.date) >= TODAY; })[0];
+      out.push('<section class="weekbar"><div class="wk"><small>สัปดาห์ที่</small>' + cur.week + '</div><div class="t1">' + esc(termLabel(cur)) + " · จาก " + cur.weeks + " สัปดาห์</div>" +
+        '<div class="t2">' + thd(isoL(m)) + " – " + thd(isoL(s), { y: 1 }) + (nextEv ? " · " + esc(nextEv.what) + (nextEv.end ? " ถึง " + thd(nextEv.end) : " " + thd(nextEv.date)) : "") + "</div></section>");
+      var cards = cur.courses.map(function (c) {
+        var r = (c.plan || []).filter(function (x) { return thisWeek(x.date, x.end); })[0];
+        var nx = !r && c.next ? c.next : null; if (!r && !nx) return "";
+        var row = r || nx, docs = rowDocs(c, row);
+        return '<a class="card today-card is-' + esc(row.kind) + '" href="#' + esc(c.code) + '.plan"><div class="top">' + codeChip(c.code) + '<span class="when">' + esc(r ? "สัปดาห์นี้ · " : "ถัดไป · ") + thd(row.date, { wd: 1 }) + "</span></div>" +
+          '<div class="name">' + esc(row.kind === "holiday" ? "งดเรียน — " + row.topic : (row.session ? "คาบ " + row.session + " · " : "") + row.topic) + "</div>" +
+          '<div class="meta"><span>' + esc(c.name) + "</span>" + sectText(c).slice(0, 2).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
+          (docs.length ? '<div class="cfoot">' + docs.slice(0, 3).map(function (d) { return '<span class="pill accent">' + esc(shortKind(d.kind)) + " พร้อม</span>"; }).join("") + "</div>" : "") + "</a>";
+      }).join("");
+      if (cards) out.push('<section class="sec"><div class="sec-head"><h2>สัปดาห์นี้เรียนอะไร</h2><span class="note">จากแผนการสอนของแต่ละวิชา</span></div><div class="grid cols">' + cards + "</div></section>");
+      var soon = [];
+      cur.courses.forEach(function (c) { (c.deadlines || []).forEach(function (x) { var n = diff(pd(x.date), TODAY); if (n >= 0 && n <= 21) soon.push({ x: x, c: c }); }); });
+      calItems(cur).forEach(function (e) { var n = diff(pd(e.end || e.date), TODAY); if (n >= 0 && diff(pd(e.date), TODAY) <= 21) soon.push({ x: { date: e.date, end: e.end, what: e.what }, c: null }); });
+      soon.sort(function (a, b) { return a.x.date < b.x.date ? -1 : 1; });
+      out.push('<section class="sec"><div class="sec-head"><h2>กำหนดส่งและวันสำคัญ</h2><span class="note">3 สัปดาห์ข้างหน้า</span></div>' +
+        (soon.length ? '<div class="due">' + soon.slice(0, 8).map(function (o) { return dueRow(o.x, o.c); }).join("") + "</div>" : '<p class="empty">ยังไม่มีกำหนดส่งในช่วงนี้</p>') + "</section>");
+    }
+    shown.forEach(function (t) {
+      out.push('<section class="sec"><div class="sec-head"><h2>รายวิชา ' + esc(termLabel(t)) + "</h2>" + (t.start ? '<span class="note mono">' + thd(t.start, { y: 1 }) + " – " + thd(t.end, { y: 1 }) + "</span>" : "") + "</div>" +
+        '<div class="grid cols3">' + t.courses.map(courseCard).join("") + "</div></section>");
+    });
+    if ((DATA.general || []).length) {
+      out.push('<section class="sec"><div class="sec-head"><h2>เอกสารกลางของสาขา</h2><span class="note">' + (DATA.docs_general ? '<a href="' + esc(DATA.docs_general) + '" target="_blank" rel="noopener">เปิดโฟลเดอร์</a>' : "อยู่ใน OneDrive ของสาขา") + '</span></div><div class="doclist">' +
+        DATA.general.map(docRow).join("") + "</div></section>");
+    }
+    return out.join("");
+  }
+  function courseCard(c) {
+    var nd = (c.materials || []).length, nn = (c.materials || []).filter(function (m) { return m.new; }).length;
+    var upcoming = (c.deadlines || []).filter(function (x) { return pd(x.date) >= TODAY; }).length;
+    return '<a class="card" href="#' + esc(c.code) + '"><div class="top">' + codeChip(c.code) + '<span class="pill">' + esc(c.credits || "") + "</span></div>" +
+      '<div class="name">' + esc(c.name) + "</div>" +
+      '<div class="meta">' + (c.lecturer ? "<span>" + esc(c.lecturer) + "</span>" : "") + sectText(c).slice(0, 1).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
+      '<div class="cfoot"><span class="pill">' + nd + " เอกสาร</span>" + (nn ? '<span class="pill signal">ใหม่ ' + nn + "</span>" : "") +
+      ((c.plan || []).length ? '<span class="pill">แผน ' + c.plan.filter(function (r) { return r.kind === "class" || r.kind === "field"; }).length + " คาบ</span>" : "") +
+      (upcoming ? '<span class="pill accent">' + upcoming + " กำหนดการ</span>" : "") +
+      (c.next ? '<span class="pill">ถัดไป ' + thd(c.next.date, { wd: 1 }) + "</span>" : "") + "</div></a>";
+  }
+
+  /* ── รายวิชา / ปฏิทิน / ค้นหา ───────────────────────────── */
+  function viewCourses() {
+    return termsShown().map(function (t) {
+      return '<section class="sec"><div class="sec-head"><h2>' + esc(termLabel(t)) + '</h2><span class="note">' + t.courses.length + " รายวิชา</span></div><div class=\"grid cols3\">" + t.courses.map(courseCard).join("") + "</div></section>";
+    }).join("");
+  }
+  function viewCalendar() {
+    return termsShown().map(function (t) {
+      var ev = (t.calendar || []).filter(function (e) { return !/อาจารย์|คณะส่ง|อนุมัติผล/.test(e.what); });
+      var exams = [];
+      t.courses.forEach(function (c) { (c.deadlines || []).forEach(function (x) { if (x.type === "project" || (x.weight && !/สอบ/.test(x.what))) exams.push({ x: x, c: c }); }); });
+      return '<section class="sec"><div class="sec-head"><h2>ปฏิทิน' + esc(termLabel(t)) + '</h2><span class="note">ปฏิทินวิชาการของมหาวิทยาลัย</span></div>' +
+        (ev.length ? '<div class="due">' + ev.map(function (e) { return dueRow({ date: e.date, end: e.end, what: e.what }, null); }).join("") + "</div>" : '<p class="empty">ยังไม่มีปฏิทินของภาคนี้</p>') + "</section>" +
+        (exams.length ? '<section class="sec"><div class="sec-head"><h3>กำหนดส่งงานของทุกวิชา</h3></div><div class="due">' + exams.sort(function (a, b) { return a.x.date < b.x.date ? -1 : 1; }).map(function (o) { return dueRow(o.x, o.c); }).join("") + "</div></section>" : "");
+    }).join("");
+  }
+  function hl(s, q) { s = esc(s); if (!q) return s; var i = s.toLowerCase().indexOf(esc(q).toLowerCase()); return i < 0 ? s : s.slice(0, i) + "<mark>" + s.slice(i, i + esc(q).length) + "</mark>" + s.slice(i + esc(q).length); }
+  function viewSearch() {
+    var q = state.q.trim(), ql = q.toLowerCase();
+    var box = '<div class="search-big"><input id="q2" type="search" placeholder="ค้นหาวิชา หัวข้อ หรือเอกสาร" value="' + esc(q) + '" aria-label="ค้นหา"></div>';
+    if (!q) return box + '<p class="empty">พิมพ์รหัสวิชา ชื่อวิชา หัวข้อที่เรียน หรือชื่อเอกสาร เช่น “Power BI” หรือ “LOM3216”</p>';
+    var cs = [], rows = [], docs = [];
+    TERMS.forEach(function (t) {
+      t.courses.forEach(function (c) {
+        if ((c.code + " " + c.name + " " + (c.name_en || "")).toLowerCase().indexOf(ql) >= 0) cs.push(c);
+        (c.plan || []).forEach(function (r) { if ((r.topic || "").toLowerCase().indexOf(ql) >= 0) rows.push({ c: c, r: r }); });
+        (c.materials || []).forEach(function (m) { if ((m.title || "").toLowerCase().indexOf(ql) >= 0) docs.push(m); });
+      });
+    });
+    var out = box;
+    out += '<section class="sec"><div class="sec-head"><h2>รายวิชา</h2><span class="note">' + cs.length + "</span></div>" + (cs.length ? '<div class="grid cols3">' + cs.map(courseCard).join("") + "</div>" : '<p class="empty">ไม่พบรายวิชา</p>') + "</section>";
+    out += '<section class="sec"><div class="sec-head"><h2>หัวข้อในแผนการสอน</h2><span class="note">' + rows.length + "</span></div>" + (rows.length ? '<div class="due">' + rows.slice(0, 30).map(function (o) {
+      return '<a class="due-row" style="text-decoration:none;color:inherit" href="#' + esc(o.c.code) + '.plan"><div class="d mono"><b>W' + o.r.w + "</b>" + (o.r.date ? thd(o.r.date) : "") + '</div><div class="w"><div>' + hl(o.r.topic, q) + '</div><div class="c">' + codeChip(o.c.code) + " " + esc(o.c.name) + '</div></div><div class="r muted">' + esc(o.c.term.label) + "</div></a>";
+    }).join("") + "</div>" : '<p class="empty">ไม่พบหัวข้อ</p>') + "</section>";
+    out += '<section class="sec"><div class="sec-head"><h2>เอกสาร</h2><span class="note">' + docs.length + "</span></div>" + (docs.length ? '<div class="doclist">' + docs.slice(0, 40).map(function (m) { return docRow(m, q); }).join("") + "</div>" : '<p class="empty">ไม่พบเอกสาร</p>') + "</section>";
+    return out;
+  }
+
+  /* ── หน้ารายวิชา ─────────────────────────────────────────── */
+  function viewCourse(c, tab) {
+    var t = c.term, nDocs = (c.materials || []).length, upcoming = (c.deadlines || []).filter(function (x) { return pd(x.date) >= TODAY; }).length;
+    var nowRow = (c.plan || []).filter(function (r) { return thisWeek(r.date, r.end); })[0];
+    var facts = [];
+    if (c.credits) facts.push("<span><b>หน่วยกิต</b>" + esc(c.credits) + "</span>");
+    if (c.lecturer) facts.push("<span><b>ผู้สอน</b>" + esc(c.lecturer) + "</span>");
+    sectText(c).forEach(function (s) { facts.push("<span>" + esc(s) + "</span>"); });
+    if (c.info && c.info.format) facts.push("<span><b>รูปแบบ</b>" + esc(c.info.format) + "</span>");
+    var head = '<div class="crumb"><a href="#home">หน้าแรก</a><span>/</span><span>' + esc(termLabel(t)) + "</span></div>" +
+      '<div class="chead"><div>' + codeChip(c.code) + "</div><h1>" + esc(c.name) + "</h1>" + (c.name_en ? '<div class="en">' + esc(c.name_en) + "</div>" : "") +
+      '<div class="facts">' + facts.join("") + "</div></div>";
+    var nx = nowRow || c.next;
+    if (nx && t.phase !== "past") {
+      head += '<div class="nextbox"><span class="when">' + esc(nowRow ? "สัปดาห์นี้" : "คาบถัดไป") + " · " + thd(nx.date, { wd: 1, y: 2 }) + "</span><span>" + esc(nx.kind === "holiday" ? "งดเรียน — " + nx.topic : (nx.session ? "คาบ " + nx.session + ": " : "") + nx.topic) + "</span></div>";
+    }
+    var tabs = [["overview", "ภาพรวม"], ["plan", "แผนรายสัปดาห์"], ["docs", "เอกสาร " + nDocs], ["work", "งานและคะแนน" + (upcoming ? " · " + upcoming : "")]];
+    var nav = '<nav class="tabs" aria-label="ส่วนของรายวิชา">' + tabs.map(function (x) { return '<a href="#' + esc(c.code) + "." + x[0] + '"' + (tab === x[0] || (tab === "clo" && x[0] === "overview") ? ' aria-current="page"' : "") + ">" + esc(x[1]) + "</a>"; }).join("") + "</nav>";
+    var body = tab === "plan" ? tabPlan(c) : tab === "docs" ? tabDocs(c) : tab === "work" ? tabWork(c) : tabOverview(c);
+    return '<section class="sec">' + head + "</section>" + quick(c) + anns(c.announcements, "ประกาศ") + nav + body + (c.updated ? '<p class="muted" style="font-size:.84em">แก้ลิงก์และประกาศล่าสุด ' + thd(c.updated, { wd: 1, y: 2 }) + (c.updated_by ? " โดย " + esc(c.updated_by) : "") + "</p>" : "");
+  }
+  function tabOverview(c) {
+    var o = [], hb = c.handbook;
+    o.push('<section class="sec"><h2>คำอธิบายรายวิชา</h2><div class="prose"><p>' + esc(c.description || "ยังไม่มีคำอธิบายรายวิชา") + "</p>" +
+      (c.description_en ? '<details><summary class="muted">Course description (English)</summary><p class="muted">' + esc(c.description_en) + "</p></details>" : "") + "</div></section>");
+    if (hb && hb.clos && hb.clos.length) {
+      var hasTE = hb.clos.some(function (x) { return x.teaching || x.assess; });
+      var hasDom = hb.clos.some(function (x) { return x.domain; });
+      var st = hb.strategies || {};
+      var li = function (a) { return (a || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join(""); };
+      o.push('<section class="sec" id="clo-table"><div class="sec-head"><h2>ผลลัพธ์การเรียนรู้ระดับรายวิชา (CLOs)</h2><span class="note">' + esc(hb.source || "") + "</span></div>" +
+        '<div class="tbl-wrap"><table class="clotbl"><thead><tr><th>CLO</th><th>ผลลัพธ์การเรียนรู้</th>' + (hasTE ? "<th>วิธีการสอน</th><th>การวัดผล</th>" : "") + "</tr></thead><tbody>" +
+        hb.clos.map(function (x) {
+          return '<tr><td class="cid"><span class="clo-badge ' + domClass(x.domain) + '">' + esc(x.id) + "</span>" + (x.domain ? '<span class="dm">[' + esc(x.domain) + "]</span>" : "") + "</td>" +
+            '<td class="ctext">' + esc(x.text || "") + "</td>" + (hasTE ? '<td class="cx" data-label="วิธีการสอน">' + esc(x.teaching || "—") + '</td><td class="cx" data-label="การวัดผล">' + esc(x.assess || "—") + "</td>" : "") + "</tr>";
+        }).join("") + "</tbody></table></div>" +
+        (hasDom ? '<div class="legend"><b>คำย่อระดับการเรียนรู้:</b> K = ความรู้ · S = ทักษะ · E = จริยธรรม · C = ลักษณะบุคคล</div>' : "") +
+        ((st.teach || []).length || (st.assess || []).length ? '<div class="grid cols"><div class="card"><h3>กลยุทธ์การจัดการเรียนรู้</h3><ul class="plain">' + li(st.teach) +
+          '</ul></div><div class="card"><h3>กลยุทธ์การวัดและประเมินผล</h3><ul class="plain">' + li(st.assess) + "</ul></div></div>" : "") + "</section>");
+    }
+    if (hb && hb.plos && hb.plos.length) {
+      o.push('<section class="sec"><h2>ผลลัพธ์การเรียนรู้ของหลักสูตร (PLOs) ที่รายวิชานี้รับผิดชอบ</h2><div class="tbl-wrap"><table class="plotbl"><thead><tr><th>PLO</th><th>รายละเอียด</th></tr></thead><tbody>' +
+        hb.plos.map(function (p) { return '<tr><td class="pid">' + esc(p.id) + "</td><td>" + esc(p.text || "ดูรายละเอียดในเล่มหลักสูตร") + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+        ((hb.ylos || []).length ? '<p class="muted" style="font-size:.84em">ผลลัพธ์การเรียนรู้รายชั้นปีที่เกี่ยวข้อง: ' + esc(hb.ylos.join(" · ")) + "</p>" : "") + "</section>");
+    }
+    if (hb && (hb.updated || hb.source_note)) {
+      o.push('<p class="muted" style="font-size:.84em">' + (hb.updated ? "อัปเดตข้อมูลล่าสุด: " + esc(updDate(hb.updated)) + (hb.source_note ? " · " : "") : "") + esc(hb.source_note || "") + "</p>");
+    }
+    var proj = (c.projects || []).slice();
+    if (hb && hb.project && hb.project.title) proj.unshift({ title: hb.project.title, weight: hb.project.weight, desc: hb.project.intro, status: "confirmed" });
+    if (proj.length) {
+      o.push('<section class="sec"><h2>โครงงานและกิจกรรมหลัก</h2><div class="grid cols">' + proj.map(function (p) {
+        return '<div class="card"><div class="top"><span class="name">' + esc(p.title) + "</span>" + (p.weight ? '<span class="pill accent">' + p.weight + "%</span>" : "") + "</div><p class=\"muted\" style=\"font-size:.9em\">" + esc((p.desc || "").slice(0, 320)) + "</p></div>";
+      }).join("") + "</div></section>");
+    }
+    o.push('<p class="muted" style="font-size:.84em">ข้อมูลแผนการสอนอัปเดตอัตโนมัติจากระบบงานของผู้สอน' + (c.plan_updated ? " · ปรับล่าสุด " + thd(c.plan_updated, { y: 1 }) : "") + "</p>");
+    return o.join("");
+  }
+  function tabPlan(c) {
+    var plan = c.plan || [];
+    if (!plan.length) return '<p class="empty">รายวิชานี้ยังไม่มีแผนรายสัปดาห์ในระบบ ดูเอกสารประกอบการเรียนได้ที่แท็บเอกสาร</p>';
+    var hasPast = plan.some(function (r) { return pd(r.end || r.date) && pd(r.end || r.date) < monday(TODAY); });
+    var nextShown = false, cm = cloMap(c), anyClo = false;
+    var lis = plan.map(function (r, idx) {
+      var past = pd(r.end || r.date) && pd(r.end || r.date) < monday(TODAY);
+      if (past && state.hidePast && c.term.phase === "current") return "";
+      var now = thisWeek(r.date, r.end);
+      var isNext = !now && !nextShown && r.date && pd(r.date) >= TODAY && (r.kind === "class" || r.kind === "field");
+      if (isNext) nextShown = true;
+      var badge = now ? '<span class="pill signal">สัปดาห์นี้</span>' : isNext ? '<span class="pill accent">ถัดไป</span>' : "";
+      var kb = r.kind === "holiday" ? '<span class="pill">งดเรียน</span>' : r.kind === "exam" ? '<span class="pill risk">สอบ</span>' : r.kind === "field" ? '<span class="pill ok">นอกสถานที่</span>' : "";
+      var docs = rowDocs(c, r);
+      var sub = [];
+      if (r.lab) sub.push("ปฏิบัติ: " + esc(r.lab));
+      if (r.task) sub.push("งาน: " + esc(r.task));
+      if (r.with) sub.push("ร่วมสอน: " + esc(r.with));
+      var cloHtml = "";
+      if (r.clos && r.clos.length) {
+        anyClo = true;
+        var rid = "r" + idx;
+        cloHtml = '<div class="clo-row"><span class="clo-lab">CLO ของคาบนี้</span>' + r.clos.map(function (id) {
+          var x = cm[id];
+          return '<button type="button" class="clo-chip ' + domClass(x && x.domain) + '" data-clo-toggle="' + rid + "-" + esc(id) + '" aria-expanded="false" aria-controls="cp-' + rid + "-" + esc(id) + '">' + esc(id) + ' <span class="car" aria-hidden="true">▾</span></button>';
+        }).join("") + "</div>" + r.clos.map(function (id) {
+          var x = cm[id];
+          return '<div class="clo-panel ' + domClass(x && x.domain) + '" id="cp-' + rid + "-" + esc(id) + '" hidden><div class="ph"><span class="clo-badge ' + domClass(x && x.domain) + '">' + esc(id) + "</span>" + (x && x.domain ? '<span class="dm">[' + esc(x.domain) + "]</span>" : "") + "</div>" +
+            (x ? "<div>" + esc(x.text || "") + "</div>" + (x.teaching ? '<div class="muted">วิธีการสอน: ' + esc(x.teaching) + "</div>" : "") + (x.assess ? '<div class="muted">การวัดผล: ' + esc(x.assess) + "</div>" : "")
+              : '<div class="muted">ยังไม่มีคำอธิบาย ' + esc(id) + " ในเล่มหลักสูตรหรือคู่มือรายวิชา</div>") +
+            '<a class="more" href="#' + esc(c.code) + '.clo">ดูตาราง CLO ทั้งหมดของรายวิชา →</a></div>';
+        }).join("");
+      }
+      var more = r.method || r.media ? "<details><summary>วิธีเรียนและสื่อ</summary>" + (r.method ? "<div>วิธีสอน: " + esc(r.method) + "</div>" : "") + (r.media ? "<div>สื่อ: " + esc(r.media) + "</div>" : "") + "</details>" : "";
+      return '<li class="k-' + esc(r.kind) + (past ? " past" : "") + (now ? " now" : "") + '"><div class="stop"><span class="dot"></span><span class="wk">W' + r.w + (r.w_end ? "–" + r.w_end : "") + "</span></div>" +
+        '<div class="body"><div class="row1">' + (r.date ? '<span class="date">' + thr(r.date, r.end, { wd: 1 }) + "</span>" : "") + (r.session ? '<span class="date">คาบ ' + r.session + "</span>" : "") + kb + badge + "</div>" +
+        '<div class="topic">' + esc(r.topic) + "</div>" + (sub.length ? '<div class="sub">' + sub.join(" · ") + "</div>" : "") +
+        cloHtml + (docs.length ? '<div class="docs">' + docs.map(function (m) { return docLink(m); }).join("") + "</div>" : "") + more + "</div></li>";
+    }).join("");
+    return '<section class="sec"><div class="sec-head"><h2>แผนรายสัปดาห์</h2><div class="head-tools">' +
+      (anyClo ? '<button type="button" class="chip" data-clo-all aria-pressed="false">เปิด CLO ทุกสัปดาห์</button>' : "") +
+      (hasPast && c.term.phase === "current" ? '<label class="toggle"><input type="checkbox" id="hidePast"' + (state.hidePast ? " checked" : "") + "> ซ่อนสัปดาห์ที่ผ่านมา</label>" : '<span class="note">' + esc(termLabel(c.term)) + "</span>") +
+      '</div></div><ol class="route">' + lis + "</ol></section>";
+  }
+  function docRow(m, q) {
+    return '<div class="doc"><div><div class="t">' + (q ? hl(m.title, q) : esc(m.title)) + '</div><div class="m">' + (m.kind ? '<span class="pill">' + esc(shortKind(m.kind)) + "</span>" : "") +
+      (m.chapter != null ? "<span>บทที่ " + esc(m.chapter) + "</span>" : "") + (m.size ? '<span class="mono' + (m.size > 5242880 ? " heavy" : "") + '">' + mb(m.size) + "</span>" : "") +
+      (m.published ? "<span>เผยแพร่ " + thd(m.published, { y: 2 }) + "</span>" : m.updated ? "<span>ปรับ " + thd(m.updated, { y: 2 }) + "</span>" : "") + (m.new ? '<span class="pill signal">ใหม่</span>' : "") + "</div></div>" + docLink(m, "btn") + "</div>";
+  }
+  function tabDocs(c) {
+    var ms = c.materials || [];
+    if (!ms.length) return '<p class="empty">ยังไม่มีเอกสารที่เผยแพร่สำหรับรายวิชานี้ ผู้สอนจะทยอยเผยแพร่ตามแผนการสอน</p>';
+    var counts = {}; ms.forEach(function (m) { counts[m.kind] = (counts[m.kind] || 0) + 1; });
+    var kinds = (DATA.kinds || []).filter(function (k) { return counts[k[0]]; });
+    var sel = state.docKind === "all" || counts[state.docKind] ? state.docKind : "all";
+    var chips = '<div class="chips" role="group" aria-label="ชนิดเอกสาร"><button class="chip" data-kind="all" aria-pressed="' + (sel === "all") + '">ทั้งหมด<span class="n">' + ms.length + "</span></button>" +
+      kinds.map(function (k) { return '<button class="chip" data-kind="' + esc(k[0]) + '" aria-pressed="' + (sel === k[0]) + '">' + esc(k[1]) + '<span class="n">' + counts[k[0]] + "</span></button>"; }).join("") + "</div>";
+    var list = ms.filter(function (m) { return sel === "all" || m.kind === sel; });
+    var save = Device.cur.save ? '<p class="muted" style="font-size:.84em">เครื่องนี้เปิดโหมดประหยัดเน็ต ไฟล์ที่ใหญ่กว่า 3 MB แสดงขนาดเป็นสีแดง</p>' : "";
+    return '<section class="sec"><div class="sec-head"><h2>เอกสารประกอบการเรียน</h2><span class="note">' + ((c.links || {}).docs ? '<a href="' + esc(c.links.docs) + '" target="_blank" rel="noopener">เปิดโฟลเดอร์เอกสาร</a>' : "เปิดจากปุ่ม เอกสารเรียน ด้านบน") + '</span></div>' + chips + save + '<div class="doclist">' + list.map(function (m) { return docRow(m); }).join("") + "</div></section>";
+  }
+  function tabWork(c) {
+    var o = [], a = c.assess, t = c.term, dls = c.deadlines || [];
+    var up = dls.filter(function (x) { return pd(x.date) >= TODAY; }), past = dls.filter(function (x) { return pd(x.date) < TODAY; });
+    if (dls.length) {
+      o.push('<section class="sec"><div class="sec-head"><h2>' + (up.length ? "กำหนดส่งที่กำลังจะถึง" : "กำหนดส่งของภาคนี้") + "</h2></div><div class=\"due\">" + (up.length ? up : past).map(function (x) { return dueRow(x, null); }).join("") + "</div></section>");
+    }
+    if (a && a.rows && a.rows.length) {
+      o.push('<section class="sec"><div class="sec-head"><h2>สัดส่วนคะแนนและงานที่ต้องส่ง</h2>' + (t.phase !== "past" ? '<span class="pill ok">ผู้สอนยืนยันแล้ว</span>' : "") + "</div>" +
+        '<div class="tbl-wrap"><table class="stack"><thead><tr><th>ชิ้นงาน</th><th class="num">สัดส่วน</th><th>มอบหมาย → ส่ง</th><th>CLO</th></tr></thead><tbody>' +
+        a.rows.map(function (r) {
+          var due = r.due_date ? thr(r.due_date, r.due_end, { wd: 1 }) + (r.due && !/\d{1,2}\s*[–-]?\s*\d{0,2}\s*[ก-ฮ]/.test(r.due) ? " (" + esc(r.due) + ")" : "") : esc(r.due);
+          return '<tr><td class="item">' + esc(r.item) + '</td><td class="num">' + (r.weight != null ? r.weight + "%" : "—") + '</td><td class="sub">' + (r.assign && r.assign !== "—" ? esc(r.assign) + " → " : "") + due + '</td><td class="sub">' + esc((r.clos || []).join(" · ")) + "</td></tr>";
+        }).join("") + '</tbody><tfoot><tr><td class="item">รวม</td><td class="num">' + a.total + '%</td><td class="sub"></td><td class="sub"></td></tr></tfoot></table></div></section>');
+    }
+    var hb = c.handbook;
+    if (a && a.hidden && t.phase !== "past" && !(hb && hb.assess_groups && hb.assess_groups.length)) {
+      o.push('<section class="sec"><h2>สัดส่วนคะแนนและงานที่ต้องส่ง</h2><p class="empty">ผู้สอนกำลังยืนยันแผนการประเมินของรายวิชานี้ สัดส่วนคะแนนและกำหนดส่งงานจะขึ้นที่นี่เมื่อยืนยันแล้ว วันสอบกลางภาคและปลายภาคดูได้ตามปฏิทินวิชาการด้านบน</p></section>');
+    }
+    if (hb && hb.assess_groups && hb.assess_groups.length && !(a && a.rows && a.rows.length)) {
+      o.push('<section class="sec"><h2>การประเมินผล</h2>' + hb.assess_groups.map(function (g) {
+        return '<div class="tbl-wrap"><table class="stack"><thead><tr><th>' + esc(g.name) + '</th><th class="num">' + esc(g.total) + '</th><th>CLO</th></tr></thead><tbody>' + g.items.map(function (i) {
+          return '<tr><td class="item">' + esc(i.name) + '</td><td class="num">' + esc(i.score) + '</td><td class="sub">' + esc((i.clos || []).join(" · ")) + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+      }).join("") + "</section>");
+    }
+    if ((c.projects || []).length) {
+      o.push('<section class="sec"><h2>โครงงานและภาคสนาม</h2><div class="grid cols">' + c.projects.map(function (p) {
+        return '<div class="card"><div class="top"><span class="name">' + esc(p.title) + "</span>" + (p.weight ? '<span class="pill accent">' + p.weight + "%</span>" : "") + '</div><p class="muted" style="font-size:.9em">' + esc(p.desc) + "</p></div>";
+      }).join("") + "</div></section>");
+    }
+    var ap = c.assign_page;
+    if (ap && (ap.phases || []).length) {
+      o.push('<section class="sec"><div class="sec-head"><h2>' + esc(ap.title || "โครงงาน") + '</h2><span class="note">เส้นทางงานทั้งภาคเรียน</span></div><div class="card">' + ap.phases.map(function (p) {
+        return '<div class="phase"><div class="pw"><b>' + esc(p.week) + "</b>" + esc(p.day) + "</div><div><h3>" + esc(p.title) + "</h3>" + (p.lab ? '<div class="muted" style="font-size:.85em">' + esc(p.lab) + "</div>" : "") +
+          '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + (p.items || []).map(function (i) {
+            return '<div class="item-box"><div class="ih"><span>' + esc(i.code) + "</span>" + (i.score ? '<span class="pill accent">' + esc(i.score) + "</span>" : "") + "</div>" +
+              ((i.points || []).length ? "<ul>" + i.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + (i.due ? '<div class="when">ส่ง ' + esc(i.due) + "</div>" : "") + "</div>";
+          }).join("") + "</div></div></div>";
+      }).join("") + "</div></section>");
+      if ((ap.tasks || []).length) {
+        var done = store.get("check." + c.code, {});
+        var n = ap.tasks.filter(function (x) { return done[x.id]; }).length;
+        o.push('<section class="sec"><div class="sec-head"><h2>เช็กลิสต์ของทีม</h2><span class="note" id="ckn">ทำแล้ว ' + n + "/" + ap.tasks.length + ' · จำไว้ในเครื่องนี้เท่านั้น</span></div><div class="card checklist">' +
+          ap.tasks.map(function (x) { return '<label><input type="checkbox" data-ck="' + esc(x.id) + '"' + (done[x.id] ? " checked" : "") + "><span>" + esc(x.text) + '<span class="h">' + esc(x.hint || "") + "</span></span></label>"; }).join("") + "</div></section>");
+      }
+      if ((ap.rubrics || []).length) o.push('<section class="sec"><h3>เกณฑ์ให้คะแนน</h3><div class="chips">' + ap.rubrics.map(function (r) { return '<span class="pill">' + esc(r) + "</span>"; }).join("") + "</div></section>");
+    }
+    if (!o.length) return '<p class="empty">ยังไม่มีข้อมูลงานและคะแนนของรายวิชานี้</p>';
+    return o.join("");
+  }
+
+  /* ── ราง (จอกว้าง) + แถบภาค + ส่วนท้าย ───────────────────── */
+  function viewRail(r) {
+    return TERMS.map(function (t) {
+      return "<h3>" + esc(termLabel(t)) + "</h3>" + t.courses.map(function (c) {
+        return '<a href="#' + esc(c.code) + '"' + (r.code === c.code ? ' aria-current="page"' : "") + '><span class="mono">' + esc(c.code) + '</span><span class="rail-name">' + esc(c.name) + "</span></a>";
+      }).join("");
+    }).join("") + '<h3>อื่น ๆ</h3><a href="#calendar"' + (r.view === "calendar" ? ' aria-current="page"' : "") + '><span class="rail-name">ปฏิทินภาคเรียน</span></a>';
+  }
+  function renderTermSwitch() {
+    var opts = [["cur", termLabel(CUR).replace("ภาค ", "")]].concat(TERMS.filter(function (t) { return t !== CUR; }).map(function (t) { return [t.id, t.label]; })).concat([["all", "ทุกภาค"]]);
+    $("#termsw").innerHTML = opts.map(function (o) { return '<button type="button" data-term="' + esc(o[0]) + '" aria-pressed="' + (state.term === o[0]) + '">' + esc(o[1]) + "</button>"; }).join("");
+  }
+  var DEV_ICON = {
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>',
+    tablet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M11 18h2"/></svg>',
+    desktop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>'
+  };
+  function renderFoot() {
+    var g = DATA.generated ? new Date(DATA.generated) : null;
+    $("#updated").textContent = "อัปเดตอัตโนมัติจากระบบงานของผู้สอน" + (g && !isNaN(g) ? " · " + thd(DATA.generated.slice(0, 10), { wd: 1, y: 1 }) + " " + String(g.getHours()).padStart(2, "0") + ":" + String(g.getMinutes()).padStart(2, "0") + " น." : "");
+    var d = Device.cur, open = $("#devmenu").getAttribute("data-open") === "1";
+    var label = DEV_TH[d.type] + " · " + (d.orient === "portrait" ? "แนวตั้ง" : "แนวนอน") + " · " + (d.input === "touch" ? "จอสัมผัส" : "เมาส์") + (d.save ? " · ประหยัดเน็ต" : "");
+    var h = '<button class="devchip" id="devbtn" type="button" aria-expanded="' + open + '" title="รูปแบบการแสดงผลที่ตรวจพบ">' + DEV_ICON[d.type] + "<span>แสดงผลแบบ" + esc(label) + (d.forced !== "auto" ? " (เลือกเอง)" : "") + "</span></button>";
+    if (open) {
+      h += ["auto", "phone", "tablet", "desktop"].map(function (k) { return '<button class="chip" type="button" data-dev="' + k + '" aria-pressed="' + (d.forced === k) + '">' + (k === "auto" ? "ตรวจอัตโนมัติ" : DEV_TH[k]) + "</button>"; }).join("");
+    }
+    h += '<span class="fsz" role="group" aria-label="ขนาดตัวอักษร"><button type="button" data-fs="-1" aria-label="ตัวอักษรเล็กลง">ก−</button><button type="button" data-fs="1" aria-label="ตัวอักษรใหญ่ขึ้น">ก+</button></span>';
+    $("#devmenu").innerHTML = h;
+  }
+
+  /* ── วาดหน้า ─────────────────────────────────────────────── */
+  var lastView = "";
+  function render() {
+    var r = route(), html;
+    if (r.view === "course") html = viewCourse(COURSES[r.code], r.tab);
+    else if (r.view === "search") html = viewSearch();
+    else if (r.view === "calendar") html = viewCalendar();
+    else if (r.view === "courses") html = viewCourses();
+    else html = viewHome();
+    $("#main").innerHTML = html;
+    $("#rail").innerHTML = viewRail(r);
+    renderTermSwitch(); renderFoot();
+    $$("#bottomnav a").forEach(function (a) { var on = a.getAttribute("data-nav") === (r.view === "course" ? "courses" : r.view); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    var key = r.view + (r.code || "");
+    if (key !== lastView) { window.scrollTo(0, 0); lastView = key; }
+    if (r.view === "course" && r.tab === "clo") { var ct = document.getElementById("clo-table"); if (ct) ct.scrollIntoView({ block: "start" }); }
+    var q2 = $("#q2"); if (q2 && r.view === "search" && document.activeElement !== q2 && !state.q) q2.focus();
+  }
+  function setClo(btn, open) {
+    var p = document.getElementById("cp-" + btn.getAttribute("data-clo-toggle"));
+    if (!p) return;
+    p.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    var car = btn.querySelector(".car"); if (car) car.textContent = open ? "▴" : "▾";
+  }
+  /* ── เปิดเอกสาร PDF บนเว็บออนไลน์ (29–30 ต.ค. 69) ─────────────────
+     หน้าเว็บบน claude.ai อยู่ในกรอบ (iframe): ลิงก์ธรรมดาเปิด PDF ไม่ได้ และการบันทึกไฟล์ (downloads)
+     claude.ai อนุญาตเฉพาะสมาชิกองค์กรเจ้าของหน้า → กดเอกสาร = เปิดอ่านในหน้านี้ (PDF.js) ได้ทุกคน
+     ปุ่ม "บันทึกไฟล์" ในตัวอ่านใช้ได้เมื่อ claude.ai อนุญาต · เปิดจากดิสก์ในเครื่อง (ไม่อยู่ในกรอบ) = ลิงก์ทำงานตามปกติ */
+  var PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/";
+  var Dl = {
+    framed: (function () { try { return window.self !== window.top; } catch (x) { return true; } })(),
+    api: null, denied: false, busy: false,
+    init: function () {
+      if (!Dl.framed || !window.claude || typeof window.claude.use !== "function") return;
+      window.claude.use("downloads").then(function (d) { Dl.api = d; Reader.sync(); }, function () { Dl.api = null; });
+    },
+    name: function (a) {
+      var t = (a.getAttribute("title") || "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 150);
+      var base = decodeURIComponent((a.getAttribute("href") || "").split("/").pop() || "document.pdf");
+      return (t ? t : base.replace(/\.pdf$/i, "")) + ".pdf";
+    },
+    get: function (a) {
+      if (Dl.busy) { toast("กำลังเปิดเอกสารก่อนหน้า รอสักครู่…"); return; }
+      Dl.busy = true; a.setAttribute("aria-busy", "true");
+      toast("กำลังเปิดเอกสาร…");
+      var title = a.getAttribute("title") || "เอกสาร", fname = Dl.name(a);
+      fetch(a.getAttribute("href")).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        return Reader.open(buf, title, fname);
+      }).catch(function () {
+        toast("เปิดเอกสารไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วกดใหม่ หรือแจ้งผู้สอน");
+      }).then(function () { Dl.busy = false; a.removeAttribute("aria-busy"); });
+    },
+    save: function () {
+      var R = Reader.cur;
+      if (!R || !Dl.api || Dl.denied) return;
+      Dl.api.save({ filename: R.fname, data: new Blob([R.buf]) }).then(function () { toast("บันทึกไฟล์แล้ว: " + R.fname); }, function (err) {
+        var c = err && err.code;
+        if (c === "declined") toast("ยกเลิกการบันทึกไฟล์");
+        else if (c === "rate_limited") toast("มีหน้าต่างยืนยันค้างอยู่ — ปิดแล้วกดใหม่อีกครั้ง");
+        else { Dl.denied = true; Reader.sync(); toast("บันทึกไฟล์จากหน้านี้ไม่ได้ — อ่านเอกสารในหน้านี้ได้ตามปกติ"); }
+      });
+    }
+  };
+  var Reader = {
+    cur: null, _lib: null,
+    lib: function () {
+      if (Reader._lib) return Reader._lib;
+      Reader._lib = new Promise(function (res, rej) {
+        var s = document.createElement("script");
+        s.src = PDFJS + "build/pdf.min.js";
+        s.onload = function () {
+          var L = window.pdfjsLib;
+          if (!L) { Reader._lib = null; return rej(new Error("pdfjs")); }
+          L.GlobalWorkerOptions.workerSrc = PDFJS + "build/pdf.worker.min.js";
+          res(L);
+        };
+        s.onerror = function () { Reader._lib = null; rej(new Error("pdfjs-load")); };
+        document.head.appendChild(s);
+      });
+      return Reader._lib;
+    },
+    el: function () {
+      var r = $("#reader");
+      if (r) return r;
+      r = document.createElement("div");
+      r.id = "reader"; r.className = "reader"; r.hidden = true;
+      r.setAttribute("role", "dialog"); r.setAttribute("aria-modal", "true"); r.setAttribute("aria-label", "อ่านเอกสาร");
+      r.innerHTML = '<div class="reader-bar"><button type="button" class="reader-btn" data-reader="close" aria-label="ปิดเอกสาร">✕ ปิด</button>' +
+        '<div class="reader-t"></div>' +
+        '<div class="reader-tools"><button type="button" class="reader-btn" data-reader="out" aria-label="ย่อ">−</button><span class="reader-n mono"></span>' +
+        '<button type="button" class="reader-btn" data-reader="in" aria-label="ขยาย">+</button>' +
+        '<button type="button" class="reader-btn reader-save" data-reader="save" hidden>บันทึกไฟล์</button></div></div>' +
+        '<div class="reader-body" tabindex="-1"></div>';
+      document.body.appendChild(r);
+      return r;
+    },
+    sync: function () { var b = $("#reader .reader-save"); if (b) b.hidden = !(Dl.api && !Dl.denied); },
+    open: function (buf, title, fname) {
+      return Reader.lib().then(function (L) {
+        return L.getDocument({ data: new Uint8Array(buf.slice(0)), cMapUrl: PDFJS + "cmaps/", cMapPacked: true, standardFontDataUrl: PDFJS + "standard_fonts/" }).promise;
+      }).then(function (doc) {
+        Reader.close();
+        var r = Reader.el(), body = r.querySelector(".reader-body");
+        Reader.cur = { doc: doc, buf: buf, fname: fname, zoom: 1, pages: [], back: document.activeElement };
+        r.querySelector(".reader-t").textContent = title;
+        r.querySelector(".reader-n").textContent = doc.numPages + " หน้า";
+        body.innerHTML = ""; body.scrollTop = 0;
+        Reader.sync();
+        r.hidden = false; document.documentElement.classList.add("reading");
+        var jobs = [];
+        for (var i = 1; i <= doc.numPages; i++) jobs.push(doc.getPage(i));
+        return Promise.all(jobs).then(function (pages) {
+          if (!Reader.cur || Reader.cur.doc !== doc) return;
+          Reader.cur.io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { if (e.isIntersecting) Reader.paint(e.target); });
+          }, { root: body, rootMargin: "120% 0px" });
+          pages.forEach(function (pg, k) {
+            var box = document.createElement("div");
+            box.className = "reader-page"; box.setAttribute("data-p", k);
+            body.appendChild(box);
+            Reader.cur.pages.push(pg);
+          });
+          Reader.layout();
+          var cb = r.querySelector('[data-reader="close"]'); if (cb) cb.focus();
+        });
+      });
+    },
+    layout: function () {
+      var R = Reader.cur; if (!R) return;
+      var body = $("#reader .reader-body"), w = Math.max(240, body.clientWidth - 16) * R.zoom;
+      $$("#reader .reader-page").forEach(function (box) {
+        var vp = R.pages[+box.getAttribute("data-p")].getViewport({ scale: 1 });
+        box.style.width = Math.round(w) + "px"; box.style.height = Math.round(w * vp.height / vp.width) + "px";
+        box.removeAttribute("data-done"); box.innerHTML = "";
+        R.io.unobserve(box); R.io.observe(box);
+      });
+      $("#reader .reader-n").textContent = R.pages.length + " หน้า · " + Math.round(R.zoom * 100) + "%";
+    },
+    paint: function (box) {
+      var R = Reader.cur; if (!R || box.getAttribute("data-done")) return;
+      box.setAttribute("data-done", "1");
+      var pg = R.pages[+box.getAttribute("data-p")], vp1 = pg.getViewport({ scale: 1 });
+      var cssW = parseFloat(box.style.width), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var scale = cssW / vp1.width * dpr;
+      var maxPx = 12e6, area = vp1.width * vp1.height * scale * scale;
+      if (area > maxPx) scale = scale * Math.sqrt(maxPx / area);
+      var vp = pg.getViewport({ scale: scale }), cv = document.createElement("canvas");
+      cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      box.appendChild(cv);
+      pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.catch(function () { box.removeAttribute("data-done"); });
+    },
+    zoom: function (d) {
+      var R = Reader.cur; if (!R) return;
+      var z = Math.min(3, Math.max(1, Math.round((R.zoom + d * 0.5) * 10) / 10));
+      if (z === R.zoom) return;
+      var body = $("#reader .reader-body"), f = body.scrollTop / Math.max(1, body.scrollHeight);
+      R.zoom = z; Reader.layout(); body.scrollTop = f * body.scrollHeight;
+    },
+    close: function () {
+      var R = Reader.cur, r = $("#reader");
+      if (!R) return;
+      Reader.cur = null;
+      if (R.io) R.io.disconnect();
+      try { R.doc.destroy(); } catch (x) { /* ไม่เป็นไร */ }
+      if (r) { r.hidden = true; r.querySelector(".reader-body").innerHTML = ""; }
+      document.documentElement.classList.remove("reading");
+      if (R.back && R.back.focus) { try { R.back.focus(); } catch (x) { /* ไม่เป็นไร */ } }
+    }
+  };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-reader]");
+    if (!b) return;
+    var k = b.getAttribute("data-reader");
+    if (k === "close") Reader.close(); else if (k === "in") Reader.zoom(1); else if (k === "out") Reader.zoom(-1); else if (k === "save") Dl.save();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && Reader.cur) Reader.close(); });
+  window.addEventListener("resize", function () { if (Reader.cur && Reader.cur.zoom === 1) { clearTimeout(Reader._rz); Reader._rz = setTimeout(Reader.layout, 200); } });
+  Dl.init();
+  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, 3200); }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-term]");
+    if (b) { state.term = b.getAttribute("data-term"); store.set("term", state.term); if (route().view === "course") location.hash = "home"; render(); return; }
+    b = e.target.closest("[data-kind]");
+    if (b) { state.docKind = b.getAttribute("data-kind"); render(); return; }
+    b = e.target.closest("[data-clo-toggle]");
+    if (b) { setClo(b, document.getElementById("cp-" + b.getAttribute("data-clo-toggle")).hidden); return; }
+    b = e.target.closest("[data-clo-all]");
+    if (b) {
+      var all = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(all)); b.textContent = all ? "ซ่อน CLO ทุกสัปดาห์" : "เปิด CLO ทุกสัปดาห์";
+      $$("[data-clo-toggle]").forEach(function (x) { setClo(x, all); });
+      return;
+    }
+    b = e.target.closest("#devbtn");
+    if (b) { var m = $("#devmenu"); m.setAttribute("data-open", m.getAttribute("data-open") === "1" ? "0" : "1"); renderFoot(); return; }
+    b = e.target.closest("[data-dev]");
+    if (b) { store.set("device", b.getAttribute("data-dev")); Device.apply(); render(); toast("แสดงผลแบบ" + (b.getAttribute("data-dev") === "auto" ? "ตรวจอัตโนมัติ" : DEV_TH[b.getAttribute("data-dev")])); return; }
+    b = e.target.closest("[data-fs]");
+    if (b) { fs = Math.min(1.3, Math.max(0.9, Math.round((fs + 0.1 * (+b.getAttribute("data-fs"))) * 10) / 10)); store.set("fs", fs); document.documentElement.style.setProperty("--fs-scale", fs); return; }
+    b = e.target.closest("a[data-file]");
+    if (b && DATA.preview) { e.preventDefault(); toast("ต้นแบบนี้ยังไม่ได้แนบไฟล์ PDF — บนเว็บจริงปุ่มนี้เปิดเอกสารให้อ่าน"); return; }
+    if (b && Dl.framed) { e.preventDefault(); Dl.get(b); }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "hidePast") { state.hidePast = t.checked; store.set("hidePast", t.checked); render(); return; }
+    if (t.hasAttribute("data-ck")) {
+      var code = route().code, done = store.get("check." + code, {});
+      done[t.getAttribute("data-ck")] = t.checked; store.set("check." + code, done);
+      var c = COURSES[code], n = (c.assign_page.tasks || []).filter(function (x) { return done[x.id]; }).length;
+      var el = $("#ckn"); if (el) el.textContent = "ทำแล้ว " + n + "/" + c.assign_page.tasks.length + " · จำไว้ในเครื่องนี้เท่านั้น";
+    }
+  });
+  var qTimer;
+  document.addEventListener("input", function (e) {
+    if (e.target.id !== "q" && e.target.id !== "q2") return;
+    state.q = e.target.value;
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () {
+      if (route().view !== "search") { location.hash = "search"; return; }
+      var pos = e.target.selectionStart; render();
+      var el = $("#" + e.target.id) || $("#q2"); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) { /* ไม่รองรับ */ } }
+    }, 180);
+  });
+  var rz;
+  function relayout() { clearTimeout(rz); rz = setTimeout(function () { var before = Device.cur.layout + Device.cur.orient; Device.apply(); if (Device.cur.layout + Device.cur.orient !== before) render(); else renderFoot(); }, 160); }
+  window.addEventListener("resize", relayout);
+  window.addEventListener("orientationchange", relayout);
+  window.addEventListener("hashchange", render);
+
+  if (DATA.preview) {
+    $("#ribbon").hidden = false;
+    $("#ribbonText").textContent = DATA.preview;
+  }
+  render();
+})();
+</script>
